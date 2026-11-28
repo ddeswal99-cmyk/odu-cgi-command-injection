@@ -1,6 +1,6 @@
-# Vendor firmware update verification: trust model and weaknesses
+# Vendor firmware update verification: security research note
 
-This is the primary analysis of the firmware update check mechanism. It is
+This is the primary research note of the firmware update check mechanism. It is
 written for defensive review and coordinated disclosure. The offline rebuild
 steps live in the separate [lab appendix](FIRMWARE_UPDATE_GUIDE.md); they are
 supporting material, not the main point of this document.
@@ -219,4 +219,4 @@ Research, analysis, and tooling by **ddeswal99-cmyk**.
 
 * [Command injection in the web CGI](COMMAND_INJECTION.md)
 * [Offline package analysis and rebuild appendix](FIRMWARE_UPDATE_GUIDE.md)
-* [Repository advisory](../README.md)
+* [Research overview](../README.md)

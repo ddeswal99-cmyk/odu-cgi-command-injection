@@ -1,9 +1,25 @@
 # Command injection in the ODU web management CGI
 
-This document is the detailed companion to the repository advisory. It
-describes the root cause, the affected handler patterns, and the defensive
-fix. It intentionally does not include live target details or weaponized
-payload strings.
+Research notes on request-to-shell paths in the web management application.
+
+These notes accompany the repository's research summary. They describe the
+root cause, the affected handler patterns, the defensive fix, and a lab-only
+verification plan. They intentionally do not include live target details or
+exploit payload strings.
+
+## Research approach
+
+The analysis combined:
+
+* static review of the CGI dispatch table and handler boundaries;
+* tracing JSON field reads into stack buffers and command builders;
+* resolving `system`, `popen`, and `utl_systemCmd` call sites;
+* checking whether each field had a length bound, character allowlist, or
+  protocol parser;
+* reviewing the web/CLI/QCMAP boundary for the EoGRE path;
+* offline comparison of patched and unpatched binaries.
+
+The public notes focus on the static evidence and defensive changes.
 
 ## 1. Root cause
 
@@ -220,6 +236,16 @@ fall through to the old handler.
 * Block management ports from guest, WAN, and untrusted networks.
 * Remove diagnostic CGI endpoints and debug services from production images.
 * Log and alert on repeated invalid field submissions.
+
+## 5.6 Scope and limitations
+
+* The issue requires access to the authenticated management interface.
+* Exposure increases with default credentials and EoGRE/LAN bridging, but the
+  notes do not assume a particular deployment.
+* The exact handler set varies by build; a stubbed page does not prove the
+  underlying CLI/QCMAP path is absent.
+* No claim is made that every CGI field or every product revision is affected.
+* No exploit payloads are published; the verification plan is lab-only.
 
 ## 6. Verification plan
 
