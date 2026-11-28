@@ -271,3 +271,7 @@ Before publishing an advisory:
   Router-mode defaults and boot-time enforcement template
 * [`../scripts/patch_rootfs_acs.py`](../scripts/patch_rootfs_acs.py) — ACS
   loopback template
+
+## 9. Credit
+
+Research, analysis, and tooling by **ddeswal99-cmyk**.

@@ -1,6 +1,12 @@
-# Firmware update format and offline analysis guide
+# Appendix: offline firmware package analysis and rebuild
 
-This guide documents the signed update-package format and the offline
+> **Supporting lab material.** Start with the vulnerability analysis in
+> [`FIRMWARE_UPDATE_VERIFICATION.md`](FIRMWARE_UPDATE_VERIFICATION.md). This
+> appendix documents how the package format and offline checks were studied
+> and how a lab image can be reproduced for verification. It is not a
+> universal bypass and it is not a remote exploit guide.
+
+This appendix documents the signed update-package format and the offline
 analysis/rebuild workflow used in the accompanying security research. It is
 written for firmware you own or are explicitly authorized to analyze. Every
 package-specific value must be derived from the file in front of you.
@@ -29,7 +35,7 @@ update package and the public key that matches it. The included
 verification key for the package family these scripts were tested against;
 replace it if your package uses a different key.
 
-> Only analyze or modify firmware for devices you own or are explicitly
+> Only analyze or reproduce firmware for devices you own or are explicitly
 > authorized to service. Keep a known-good recovery path available before
 > writing anything to a device.
 
@@ -39,7 +45,7 @@ replace it if your package uses a different key.
 |---|---|
 | `scripts/decrypt_extract.py` | Verify the package header/signature, decrypt every image body, check CRCs, and optionally extract the system UBI image. |
 | `scripts/package_modified.py` | Replace the encrypted system body in the original package and verify the result. Header and signature stay byte-identical. |
-| `scripts/finish_ubi.py` | Complete a two-volume `ubinize` image: copy empty-volume table records, pad to the signed size, and force the signed whole-image CRC32. |
+| `scripts/finish_ubi.py` | Complete a two-volume `ubinize` image: copy empty-volume table records, pad to the signed size, and match the signed whole-image CRC32 for lab verification. |
 | `scripts/patch_usrfs.py` | Template for web UI unlock, static index, web-UI gate removal, and the PIN command-injection fix. |
 | `scripts/patch_rootfs_router.py` | Template for making Router mode the boot default and disabling the alternate tunnel/bridge mode. |
 | `scripts/patch_rootfs_acs.py` | Template for pointing the ACS/TR-069 client at a local URL and removing the remote default. |
@@ -554,7 +560,7 @@ The two-volume result normally lacks the stock empty `systemrw`/`persist`
 volume-table records. Do not try to create zero-length image files for them.
 They are handled in the next step.
 
-## 8. Finish the system image and force the signed CRC
+## 8. Finish the system image and match the signed CRC
 
 `finish_ubi.py` performs three operations:
 
@@ -608,7 +614,7 @@ volume table must still list every expected volume. If the CRC patch landed
 in metadata, the UBI info command will fail; rebuild and choose a different
 free offset.
 
-## 9. Repackage the signed update file
+## 9. Repackage a lab image
 
 ```bash
 python3 scripts/package_modified.py \

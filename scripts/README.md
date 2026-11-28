@@ -14,7 +14,7 @@ running anything. Always work on copies and keep the original package.
 |---|---|
 | `decrypt_extract.py` | Verify the header/signature, decrypt image bodies, check CRCs, and optionally extract the system UBI. |
 | `package_modified.py` | Insert a rebuilt system body into the original signed package and verify every descriptor. |
-| `finish_ubi.py` | Restore empty volume records, pad to the signed system size, and force the signed whole-image CRC. |
+| `finish_ubi.py` | Restore empty volume records, pad to the signed system size, and match the signed whole-image CRC for lab verification. |
 | `patch_usrfs.py` | Template for the PIN same-length fix, web-UI unlock, and web-UI gate removal. |
 | `patch_rootfs_router.py` | Template for Router-mode defaults and boot-time enforcement. |
 | `patch_rootfs_acs.py` | Template for pointing an ACS/TR-069 client at a local endpoint. |
@@ -66,3 +66,7 @@ python3 scripts/package_modified.py \
 
 See the full guide for the UBI/UBIFS rebuild, CRC adjustment, and final
 verification sequence.
+
+## Credit
+
+Research and sanitized tooling by **ddeswal99-cmyk**.
