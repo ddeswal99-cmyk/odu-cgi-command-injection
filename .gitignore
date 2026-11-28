@@ -1,0 +1,30 @@
+# Local analysis output
+work/
+output/
+*.log
+
+# Firmware and extracted images
+*.bin
+*.ubi
+*.ubifs
+*.img
+*.raw
+*.sparse
+*.dump
+*.tar
+*.gz
+*.zip
+*.7z
+*.rar
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Editors and OS
+.DS_Store
+*.swp
+*~
