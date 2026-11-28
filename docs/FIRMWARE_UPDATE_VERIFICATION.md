@@ -5,6 +5,27 @@ written for defensive review and coordinated disclosure. The offline rebuild
 steps live in the separate [lab appendix](FIRMWARE_UPDATE_GUIDE.md); they are
 supporting material, not the main point of this document.
 
+## In plain English
+
+A signed update is like a sealed envelope with a packing list inside. The
+vendor signs the envelope and the list records each item’s size and CRC32.
+The items themselves are not individually signed.
+
+If an attacker can replace an item while keeping its size and CRC32 the same,
+the envelope and signature can still verify. That is the core gap.
+
+```mermaid
+flowchart LR
+    A[Vendor signature] --> B[Signed header]
+    B --> C[Sizes and CRC32]
+    D[Encrypted image body] --> E[CRC32 check]
+    C --> F[Update accepted]
+    E --> F
+```
+
+A stronger design signs a cryptographic digest of each body, or a Merkle root
+over all bodies, inside the signed header.
+
 ## 1. Short version
 
 The analyzed vendor update format does not sign the image bodies individually.

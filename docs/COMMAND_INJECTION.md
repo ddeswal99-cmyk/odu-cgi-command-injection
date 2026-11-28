@@ -7,6 +7,24 @@ root cause, the affected handler patterns, the defensive fix, and a lab-only
 verification plan. They intentionally do not include live target details or
 exploit payload strings.
 
+## In plain English
+
+A web form value should stay **data**. If the application pastes that value
+into a command line without strict validation, the shell may treat parts of it
+as code. Quoting a field is not enough when the shell still expands `$()`
+inside double quotes.
+
+```mermaid
+flowchart LR
+    A[Web form field] --> B[CGI handler]
+    B --> C[Command string]
+    C --> D["/bin/sh -c"]
+    D --> E[Process runs as root]
+```
+
+The safe pattern is to validate the field against a strict allowlist and run
+the helper with `execve()` and an argument vector, not a shell.
+
 ## Research approach
 
 The analysis combined:

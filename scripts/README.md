@@ -5,16 +5,29 @@ package and for rebuilding a modified system image. They are not a turnkey
 exploit and they contain no firmware images, credentials, private keys, or
 target addresses.
 
-Read the main [firmware update guide](../docs/FIRMWARE_UPDATE_GUIDE.md) before
-running anything. Always work on copies and keep the original package.
+Start with the [quick start](../docs/QUICKSTART.md). The full offline
+workflow is in the [lab appendix](../docs/FIRMWARE_UPDATE_GUIDE.md). Always
+work on copies and keep the original package.
+
+## First time here
+
+Run the environment check first:
+
+```bash
+python3 scripts/doctor.py
+```
+
+It prints `OK` or `MISSING` for Python modules and command-line tools. Then
+start with `decrypt_extract.py --help`.
 
 ## Files
 
-| Script | Purpose |
+| Script | Plain-English purpose |
 |---|---|
-| `decrypt_extract.py` | Verify the header/signature, decrypt image bodies, check CRCs, and optionally extract the system UBI. |
-| `package_modified.py` | Insert a rebuilt system body into the original signed package and verify every descriptor. |
-| `finish_ubi.py` | Restore empty volume records, pad to the signed system size, and match the signed whole-image CRC for lab verification. |
+| `doctor.py` | Check whether the local Python modules and tools are available. |
+| `decrypt_extract.py` | Verify the package signature/CRCs and write the decrypted image bodies. |
+| `package_modified.py` | Put a rebuilt system body back into the original package for lab verification. |
+| `finish_ubi.py` | Complete a lab UBI image and match the signed slot size/CRC. |
 | `patch_usrfs.py` | Template for the PIN same-length fix, web-UI unlock, and web-UI gate removal. |
 | `patch_rootfs_router.py` | Template for Router-mode defaults and boot-time enforcement. |
 | `patch_rootfs_acs.py` | Template for pointing an ACS/TR-069 client at a local endpoint. |
@@ -31,6 +44,7 @@ analysis and would add remote-access binaries.
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install -r scripts/requirements.txt
+python3 scripts/doctor.py
 ```
 
 `ubireader-ng` provides the `ubireader_*` commands. `mkfs.ubifs` and

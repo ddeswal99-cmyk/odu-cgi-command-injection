@@ -1,136 +1,95 @@
 # ODU Firmware Security Research
 
-Research notes on the update-verification model and web management CGI of a
-vendor ODU firmware family.
+A plain-language starting point for two firmware security issues in a vendor
+ODU device family:
 
-This is a **security research snapshot**, not a vendor advisory and not a
-turnkey exploit kit. It records how the update format was studied, what the
-trust model does and does not protect, and where request data reaches shell
-commands in the web interface. The repository contains no firmware images,
-live-device details, credentials, host keys, or exploit payloads.
+1. **The update check trusts the package header more than the image bodies.**
+2. **Some web management form fields can reach a shell command.**
+
+This is a security research snapshot, not a vendor advisory and not an exploit
+kit. It contains no firmware images, live-device details, credentials, host
+keys, or exploit payloads.
 
 **Credit:** research, analysis, and tooling by
 [**ddeswal99-cmyk**](https://github.com/ddeswal99-cmyk).
 
-## Abstract
+## New here? Start with these
 
-Two independent security questions are examined:
+| I want to… | Go to |
+|---|---|
+| Get the one-page version | You are here |
+| Set up and inspect a package | [Quick start](docs/QUICKSTART.md) |
+| Learn the unusual terms | [Glossary](docs/GLOSSARY.md) |
+| Read the research questions and method | [Research notes](docs/RESEARCH_NOTES.md) |
+| Understand the update-check weakness | [Update verification note](docs/FIRMWARE_UPDATE_VERIFICATION.md) |
+| Understand the web command injection | [Command injection note](docs/COMMAND_INJECTION.md) |
+| Use the scripts | [Scripts README](scripts/README.md) |
+| Report or disclose something | [Security policy](SECURITY.md) |
 
-1. **Does a valid vendor update signature guarantee that the image bodies are
-   the vendor’s original bodies?**
-2. **Can request fields in the web management CGI reach a shell with
-   insufficient validation?**
+## The short version
 
-The update format signs a fixed header. The header carries sizes and CRC32
-values for the image bodies, but not a cryptographic digest or per-body
-signature. That separates “the header is authentic” from “the body is
-authentic.” The CGI review found several handlers that build shell commands
-from JSON fields, including LAN static-address operations, EoGRE settings, and
-PIN-lock selection.
+### Update check
 
-The detailed analysis is intentionally split into linked documents so the
-main notes stay readable.
+Think of a signed envelope with a packing list inside. The vendor signs the
+envelope and the list says how big each item is and what its CRC32 is. The
+items themselves are not individually signed.
 
-## Research questions
+A CRC32 is an error-detection value, not a cryptographic fingerprint. If an
+item can be replaced with the same size and the same CRC32, the envelope and
+signature can still look valid. That is the gap described in
+[Update verification](docs/FIRMWARE_UPDATE_VERIFICATION.md).
 
-* What exactly does the vendor signature cover?
-* Which integrity checks does the device perform on the decrypted bodies?
-* Can the signed metadata stay valid while body content changes?
-* Where does version/anti-rollback information come from, and is it bound to
-  the body?
-* Which web handlers pass request data into `system()`/`popen()`?
-* What would a robust update-verification design look like?
+### Web command injection
 
-## Method
+Think of a form field that is copied into a command line. If the field is not
+strictly validated, shell metacharacters can turn a value into a command. The
+same pattern appears in several CGI handlers; some fields are quoted, some are
+not, and quoting alone does not stop command substitution inside double quotes.
 
-The work is primarily **static and offline**:
+The full handler-by-handler analysis and defensive fix are in
+[Command injection](docs/COMMAND_INJECTION.md).
 
-* parse the package header and descriptor table;
-* verify the header CRC and vendor RSA signature;
-* decrypt bodies and compare their CRC32 values with the signed metadata;
-* inspect UBI/UBIFS volume structure and version-reporting paths;
-* disassemble CGI handlers and trace request fields to shell sinks;
-* reproduce the packaging constraints with sanitized scripts in a lab;
-* verify every conclusion against the final package rather than intermediate
-  files.
+## Who this is for
 
-Live-device testing was limited to authorized lab hardware where noted in the
-working notes. This public repository does not include target addresses,
-device identifiers, credentials, or destructive test payloads.
+* security researchers reviewing embedded firmware;
+* firmware and QA engineers who verify update packages;
+* defenders who need to explain the risk to a product team;
+* anyone learning how signed updates and CGI input handling can fail.
 
-## Findings
+You do not need exploit development experience to read the notes. You do need
+authorization and a recovery path if you test hardware.
 
-### Finding 1 — update verification has a body-integrity gap
-
-The signature covers the header. The header contains only CRC32 values for
-the bodies. CRC32 is an error-detection value, not a cryptographic commitment.
-A same-size body can be replaced while the original header and signature remain
-valid if the body CRC is made to match.
-
-The practical result is that a verifier which checks only “header CRC +
-signature” can report success while the body differs. The trust-model
-analysis, preconditions, limits, and recommended fixes are in
-[`docs/FIRMWARE_UPDATE_VERIFICATION.md`](docs/FIRMWARE_UPDATE_VERIFICATION.md).
-
-### Finding 2 — web CGI command construction
-
-Several CGI handlers concatenate request fields into shell command strings.
-Some fields have validators; others do not. Double quotes do not prevent
-command substitution, and some fields are not quoted at all. The handlers run
-through `system()`/`popen()` wrappers, normally as `root`.
-
-The affected handler patterns, root cause, impact, remediation, and lab-only
-verification plan are in
-[`docs/COMMAND_INJECTION.md`](docs/COMMAND_INJECTION.md). No working exploit
-payloads are included.
-
-## Why this matters
-
-The two findings are different classes of problem:
-
-* the update issue is about **integrity and trust** — a valid signature is not
-  a complete statement about the installed content;
-* the CGI issue is about **input handling** — request data becomes part of a
-  shell command.
-
-Together they show why “the package verified” and “the web page is
-authenticated” are not sufficient security boundaries by themselves.
-
-## Scope and limitations
-
-* The analyzed package family uses a fixed header signature and CRC32 body
-  checks. Other products with similar-looking headers may verify differently.
-* The update weakness requires an accepted update path and matching size/CRC.
-  It is not a claim of unauthenticated remote code execution.
-* The CGI issue requires access to the management interface. Default
-  credentials and EoGRE/LAN bridging can increase exposure.
-* This repository does not claim that a vendor has shipped a fix or assigned a
-  CVE.
-* The lab appendix documents reproduction mechanics for authorized research;
-  it is not a universal bypass.
-
-## Reproducibility
-
-The sanitized scripts parse and verify the package format and provide lab
-templates for rebuilding an image. They are deliberately free of firmware,
-credentials, and personal data.
+## Try it in five minutes
 
 ```bash
+git clone https://github.com/ddeswal99-cmyk/odu-cgi-command-injection.git
+cd odu-cgi-command-injection
+
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install -r scripts/requirements.txt
 
+python3 scripts/doctor.py
+python3 scripts/decrypt_extract.py --help
+```
+
+To inspect a package you are authorized to analyze:
+
+```bash
 python3 scripts/decrypt_extract.py \
-  --package original.bin \
+  --package work/original.bin \
   --out work/decrypted
 ```
 
-See [`scripts/README.md`](scripts/README.md) and the
-[offline appendix](docs/FIRMWARE_UPDATE_GUIDE.md). The scripts are templates:
-offsets, geometry, keys, and patch strings must be derived from the package
-being studied.
+The script checks the header CRC, vendor signature, and every image CRC, then
+writes `manifest.json` and the decrypted bodies. A valid result means the
+package is internally consistent; it does not prove the body bytes are the
+vendor’s signed bytes.
 
-## Repository map
+Full setup, expected output, and common errors:
+[Quick start](docs/QUICKSTART.md).
+
+## What is included
 
 ```text
 .
@@ -139,12 +98,16 @@ being studied.
 ├── LICENSE
 ├── SHA256SUMS
 ├── docs/
+│   ├── QUICKSTART.md
+│   ├── GLOSSARY.md
+│   ├── RESEARCH_NOTES.md
 │   ├── COMMAND_INJECTION.md
 │   ├── FIRMWARE_UPDATE_VERIFICATION.md
 │   └── FIRMWARE_UPDATE_GUIDE.md
 ├── examples/
 │   └── ubi.ini
 └── scripts/
+    ├── doctor.py
     ├── decrypt_extract.py
     ├── finish_ubi.py
     ├── package_modified.py
@@ -156,36 +119,39 @@ being studied.
     └── README.md
 ```
 
-The scripts are sanitized:
+The scripts are sanitized templates:
 
 * no firmware, extracted filesystems, or dumps;
 * no usernames, hostnames, live addresses, passwords, or host keys;
 * no private signing keys;
 * no exploit payloads;
-* only the vendor public verification key.
+* vendor public verification key only.
 
-## Open questions
+## Research approach
 
-* Does the verifier enforce a cryptographic body digest on every product
-  revision?
-* Is the version/rollback counter bound to the signed body or stored
-  separately?
-* Does secure boot measure the same bytes that the update agent writes?
-* Which CGI endpoints are present, stubbed, or reachable in each build?
-* Can the validators be made strict enough without breaking normal
-  provisioning workflows?
+The analysis is primarily static and offline: parse the package, verify the
+header and body checks, inspect UBI/UBIFS structure, and trace CGI request
+fields to shell sinks. The deeper questions, method, limitations, and open
+issues are in [Research notes](docs/RESEARCH_NOTES.md).
 
-These are good starting points for follow-up research and coordinated
-disclosure.
+## Scope and limits
 
-## Responsible disclosure
+* The update weakness requires an accepted update path and matching size/CRC;
+  it is not unauthenticated remote code execution.
+* The CGI issue requires access to the management interface; default
+  credentials and EoGRE/LAN bridging can increase exposure.
+* Other products with similar-looking packages may verify differently.
+* No vendor fix or CVE is claimed.
+* The [lab appendix](docs/FIRMWARE_UPDATE_GUIDE.md) is for authorized research,
+  not a universal bypass.
 
-These notes are for firmware you own or are explicitly authorized to analyze.
-Keep a recovery path, work on copies, and avoid destructive tests on
-production devices.
+## Safety first
 
-Please follow the vendor’s security process before publication. See
-[`SECURITY.md`](SECURITY.md) for the disclosure and lab-use policy.
+* Work on copies and keep a recovery path.
+* Do not flash a production device with an unverified image.
+* Do not include firmware, dumps, credentials, or personal data in issues or
+  pull requests.
+* Follow the vendor’s disclosure process. See [SECURITY.md](SECURITY.md).
 
 ## Research status
 
