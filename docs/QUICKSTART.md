@@ -7,7 +7,7 @@ one you are authorized to analyze.
 ## 1. Read this first
 
 * [One-page overview](../README.md)
-* [What the two findings mean](../README.md#the-short-version)
+* [What the two findings mean](../README.md#detailed-explanation)
 * [Glossary](GLOSSARY.md)
 
 ## 2. What you need
