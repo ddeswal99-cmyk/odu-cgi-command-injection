@@ -193,7 +193,7 @@ Please follow the vendor’s security process before publication. See
 |---|---|
 | Research ID | `ODU-FW-2026-01` (working label) |
 | CVE | None assigned |
-| Vendor notification | To be completed |
+| Vendor notification | Vendor has been notified |
 | Scope | `<vendor build range>` |
 | Publication | Research snapshot; no public advisory scheduled |
 
