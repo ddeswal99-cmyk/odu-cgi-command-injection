@@ -7,15 +7,16 @@ templates. Use them only on devices and firmware you own or are explicitly
 authorized to test.
 
 Do not use the material to access devices you do not own, to disrupt networks,
-or to bypass authorization. The authors do not provide exploit payloads,
-credentials, or live-target instructions.
+or to bypass authorization. The authors do not provide weaponized payloads,
+reverse shells, persistence, or exfiltration tooling. A demonstration-only PoC
+is included for authorized lab use.
 
 ## Reporting a vulnerability
 
 If you find a security issue in a vendor product, report it to the vendor
 through its security contact or coordinated disclosure program. Do not open a
 public issue containing live target details, credentials, personal data, or
-working exploit payloads.
+weaponized payloads.
 
 For issues in this repository's own scripts or documentation, use GitHub's
 private vulnerability reporting / Security Advisory feature rather than a

@@ -4,8 +4,9 @@ Research notes on request-to-shell paths in the web management application.
 
 These notes accompany the repository's research summary. They describe the
 root cause, the affected handler patterns, the defensive fix, and a lab-only
-verification plan. They intentionally do not include live target details or
-exploit payload strings.
+verification plan. They intentionally do not include live target details or destructive
+payload strings. The separate demo PoC uses benign proof commands and
+requires explicit authorization for lab mode.
 
 ## In plain English
 
@@ -263,7 +264,8 @@ fall through to the old handler.
 * The exact handler set varies by build; a stubbed page does not prove the
   underlying CLI/QCMAP path is absent.
 * No claim is made that every CGI field or every product revision is affected.
-* No exploit payloads are published; the verification plan is lab-only.
+* No destructive payloads are published; the demo PoC uses benign proof commands
+  and lab mode requires explicit authorization.
 
 ## 6. Verification plan
 

@@ -25,8 +25,8 @@ same-length in-place overwrites so the ELF layout is not shifted.
 
 The detailed root-cause analysis, affected handler patterns, remediation
 guidance, and lab-only verification plan are in
-[`COMMAND_INJECTION.md`](COMMAND_INJECTION.md). No weaponized payloads are
-included.
+[`COMMAND_INJECTION.md`](COMMAND_INJECTION.md). No weaponized or destructive
+tooling is included; the demo PoC is limited to authorized lab use.
 
 The bundle intentionally contains **no firmware update images, no extracted
 filesystems, no dumps, and no private keys**. You must supply the original

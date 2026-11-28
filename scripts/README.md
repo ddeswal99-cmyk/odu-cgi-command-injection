@@ -25,6 +25,7 @@ start with `decrypt_extract.py --help`.
 | Script | Plain-English purpose |
 |---|---|
 | `doctor.py` | Check whether the local Python modules and tools are available. |
+| `poc_cmd_injection.py` | Demonstration-only command-injection proof; local mock or authorized lab target. |
 | `decrypt_extract.py` | Verify the package signature/CRCs and write the decrypted image bodies. |
 | `package_modified.py` | Put a rebuilt system body back into the original package for lab verification. |
 | `finish_ubi.py` | Complete a lab UBI image and match the signed slot size/CRC. |

@@ -98,6 +98,7 @@ prove the device will boot or that the vendor signed the body bytes. See the
 |---|---|
 | Understand the update-check weakness | [Update verification note](FIRMWARE_UPDATE_VERIFICATION.md) |
 | Understand the web command injection | [Command injection note](COMMAND_INJECTION.md) |
+| Try the demonstration-only PoC | [PoC guide](POC_GUIDE.md) |
 | Reproduce the offline lab workflow | [Lab appendix](FIRMWARE_UPDATE_GUIDE.md) |
 | Use the scripts in more detail | [Scripts README](../scripts/README.md) |
 | Report or disclose something | [Security policy](../SECURITY.md) |

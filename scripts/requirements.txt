@@ -1,3 +1,4 @@
 cryptography
 ubireader-ng
 pyelftools
+requests

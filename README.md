@@ -11,7 +11,8 @@ The research covers two findings:
 
 The vendor has been notified. This is a research snapshot, not a vendor
 advisory and not an exploit kit. It contains no firmware images, live-device
-details, credentials, host keys, or exploit payloads.
+details, credentials, host keys, or destructive/weaponized payloads. A
+demonstration-only PoC is included for authorized lab use.
 
 ## Detailed explanation
 
@@ -69,8 +70,9 @@ make the management surface reachable from the local network.
 
 The handler-level analysis, root cause, impact, remediation, and lab-only
 verification plan are in
-[`docs/COMMAND_INJECTION.md`](docs/COMMAND_INJECTION.md). No working exploit
-payloads are included.
+[`docs/COMMAND_INJECTION.md`](docs/COMMAND_INJECTION.md). A demonstration-only
+PoC is included; it is limited to authorized lab use and benign proof
+commands.
 
 ### Why this matters
 
@@ -196,6 +198,7 @@ signed bytes. That distinction is the research finding.
 |---|---|---|
 | `scripts/doctor.py` | Checks Python modules and command-line tools. | First run on a new machine. |
 | `scripts/decrypt_extract.py` | Verifies the header/signature and image CRCs, then writes decrypted bodies and a manifest. | First inspection of an authorized package. |
+| `scripts/poc_cmd_injection.py` | Demonstration-only command-injection proof: local mock by default; authorized lab mode can run commands and capture output to a device file. | Authorized lab verification. |
 | `scripts/package_modified.py` | Puts a rebuilt system body back into the original package and re-verifies every descriptor. | Lab-only repackaging after a rebuild. |
 | `scripts/finish_ubi.py` | Completes a two-volume UBI image and matches the signed system slot size/CRC. | Lab-only rebuild verification. |
 | `scripts/patch_usrfs.py` | Template for the same-length PIN fix, web-UI unlock, and gate removal. | Defensive patch reference. |
@@ -205,6 +208,39 @@ signed bytes. That distinction is the research finding.
 All scripts are sanitized templates. They contain no firmware images,
 credentials, private keys, host keys, or personal data. Rebuild scripts are
 only for authorized lab work.
+
+### Demonstration-only command-injection PoC
+
+> **Warning:** This is for demonstration and authorized lab use only. Do not
+> run it against production devices, third-party systems, or networks you do
+> not control. Lab mode can run arbitrary commands; you are responsible for
+> choosing safe proof commands.
+
+Run the demonstration locally without touching a device:
+
+```bash
+python3 scripts/poc_cmd_injection.py --mode demo
+```
+
+Run an authorized lab proof:
+
+```bash
+python3 scripts/poc_cmd_injection.py --mode lab \
+  --base-url https://<lab-device> \
+  --username <lab-user> \
+  --insecure \
+  --i-have-authorization \
+  --command "id"
+```
+
+The real CGI does not return command output, so output is redirected to
+`/tmp/p` on the device by default. Read it through a serial console or another
+authorized access method. Use `--command "sleep 5" --no-capture` to prove
+execution by timing.
+
+Full instructions, examples, cleanup, and limitations are in
+[`docs/POC_GUIDE.md`](docs/POC_GUIDE.md). See also
+[`docs/COMMAND_INJECTION.md`](docs/COMMAND_INJECTION.md) for the analysis.
 
 ## Credit
 
@@ -226,6 +262,7 @@ before flashing. The authors provide no warranty and accept no liability for
 damage, data loss, or legal consequences arising from use of these materials.
 
 The update issue and the command-injection issue should be handled through the
-vendor’s security and coordinated-disclosure process. No exploit payloads,
-credentials, or live-target instructions are provided. See
+vendor’s security and coordinated-disclosure process. The demonstration PoC is
+limited to authorized lab use; no stealth, persistence, or exfiltration
+tooling is provided. See
 [`SECURITY.md`](SECURITY.md) for the full policy.
